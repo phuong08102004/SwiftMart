@@ -1,0 +1,230 @@
+﻿@model OrderViewInfo
+@using SV22T1020334.Models.Sales
+@using SV22T1020334.Models.DataDictionary
+@{
+    ViewData["Title"] = $"Đơn #{Model.OrderID}";
+    var details = ViewBag.Details as List<OrderDetailViewInfo> ?? new();
+    decimal sum = details.Sum(x => x.Quantity * x.SalePrice);
+    var provinces = ViewBag.Provinces as List<Province> ?? new();
+    var deliveryPhone = (ViewBag.DeliveryPhone as string) ?? "";
+    var deliveryStreet = (ViewBag.DeliveryStreet as string) ?? "";
+
+    static string StatusClass(OrderStatusEnum s) => s switch
+    {
+        OrderStatusEnum.New => "sw-status sw-status--new",
+        OrderStatusEnum.Accepted => "sw-status sw-status--accepted",
+        OrderStatusEnum.Shipping => "sw-status sw-status--shipping",
+        OrderStatusEnum.Completed => "sw-status sw-status--completed",
+        OrderStatusEnum.Cancelled => "sw-status sw-status--cancelled",
+        OrderStatusEnum.Rejected => "sw-status sw-status--rejected",
+        _ => "sw-status"
+    };
+    static bool StepDone(OrderStatusEnum cur, OrderStatusEnum step) =>
+        cur == OrderStatusEnum.Completed ? true : (int)cur >= (int)step;
+    static bool StepActive(OrderStatusEnum cur, OrderStatusEnum step) => cur == step;
+}
+
+<div class="container py-4">
+    <a asp-action="Index" class="sw-back mb-3 d-inline-block"><i class="bi bi-arrow-left"></i> Đơn hàng của tôi</a>
+
+    <div class="sw-detail-banner">
+        <div class="sw-detail-banner__crumb">
+            <a asp-action="Index">Đơn hàng</a> / #@Model.OrderID
+        </div>
+        <h1><i class="bi bi-receipt-cutoff me-2"></i>Chi tiết đơn #@Model.OrderID</h1>
+        <div class="sw-detail-banner__sub"><i class="bi bi-clock me-1"></i>Đặt lúc @Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+    </div>
+
+    @if (TempData["Message"] is string msg)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2 rounded-3 mb-3">
+            <i class="bi bi-check-circle-fill"></i><span>@msg</span>
+        </div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3 mb-3">
+            <i class="bi bi-exclamation-triangle-fill"></i><span>@err</span>
+        </div>
+    }
+
+    <div class="sw-summary-bar">
+        <div class="sw-summary-bar__left">
+            <span class="sw-order-id">#@Model.OrderID</span>
+            <span class="@StatusClass(Model.Status)">@Model.Status.GetDescription()</span>
+            <div class="sw-summary-bar__meta">
+                <i class="bi bi-clock"></i>@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")
+                <span style="color:#cbd5e1">•</span>
+                <i class="bi bi-cash-coin"></i>Tổng: <strong>@sum.ToString("N0") đ</strong>
+            </div>
+        </div>
+        <div class="sw-summary-bar__total">@sum.ToString("N0") đ</div>
+    </div>
+
+    @if (Model.Status == OrderStatusEnum.Cancelled || Model.Status == OrderStatusEnum.Rejected)
+    {
+        <div class="sw-failed-note">
+            <i class="bi bi-shield-x fs-5"></i>
+            Đơn hàng @(Model.Status == OrderStatusEnum.Cancelled ? "đã bị hủy" : "bị từ chối") — vui lòng liên hệ cửa hàng nếu cần hỗ trợ.
+        </div>
+    }
+    else
+    {
+        <div class="sw-stepper">
+            <div class="sw-step @(StepDone(Model.Status, OrderStatusEnum.New) ? "is-done" : "") @(StepActive(Model.Status, OrderStatusEnum.New) ? "is-active" : "")">
+                <div class="sw-step__dot"><i class="bi bi-bag-check"></i></div>
+                <div class="sw-step__label">Đặt hàng</div>
+                <div class="sw-step__sub">Đã tạo đơn</div>
+            </div>
+            <div class="sw-step__line @(StepDone(Model.Status, OrderStatusEnum.Accepted) ? "sw-step__line--done" : "")"></div>
+            <div class="sw-step @(StepDone(Model.Status, OrderStatusEnum.Accepted) ? "is-done" : "") @(StepActive(Model.Status, OrderStatusEnum.Accepted) ? "is-active" : "")">
+                <div class="sw-step__dot"><i class="bi bi-clipboard-check"></i></div>
+                <div class="sw-step__label">Xác nhận</div>
+                <div class="sw-step__sub">Shop duyệt đơn</div>
+            </div>
+            <div class="sw-step__line @(StepDone(Model.Status, OrderStatusEnum.Shipping) ? "sw-step__line--done" : "")"></div>
+            <div class="sw-step @(StepDone(Model.Status, OrderStatusEnum.Shipping) ? "is-done" : "") @(StepActive(Model.Status, OrderStatusEnum.Shipping) ? "is-active" : "")">
+                <div class="sw-step__dot"><i class="bi bi-truck"></i></div>
+                <div class="sw-step__label">Vận chuyển</div>
+                <div class="sw-step__sub">Đang giao</div>
+            </div>
+            <div class="sw-step__line @(StepDone(Model.Status, OrderStatusEnum.Completed) ? "sw-step__line--done" : "")"></div>
+            <div class="sw-step @(StepDone(Model.Status, OrderStatusEnum.Completed) ? "is-done" : "") @(StepActive(Model.Status, OrderStatusEnum.Completed) ? "is-active" : "")">
+                <div class="sw-step__dot"><i class="bi bi-star-fill"></i></div>
+                <div class="sw-step__label">Hoàn tất</div>
+                <div class="sw-step__sub">Giao thành công</div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="sw-card">
+                <div class="sw-card__head">
+                    <span><i class="bi bi-box-seam me-2"></i>Danh sách mặt hàng</span>
+                </div>
+                <table class="sw-table">
+                    <thead>
+                        <tr>
+                            <th>Tên sản phẩm</th>
+                            <th class="text-center" style="width:60px;">SL</th>
+                            <th class="text-end" style="width:110px;">Đơn giá</th>
+                            <th class="text-end" style="width:120px;">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in details)
+                        {
+                            <tr>
+                                <td style="font-weight:600;">@d.ProductName</td>
+                                <td class="text-center">@d.Quantity</td>
+                                <td class="text-end" style="color:#64748b;">@d.SalePrice.ToString("N0") đ</td>
+                                <td class="text-end" style="font-weight:600;">@((d.Quantity * d.SalePrice).ToString("N0")) đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end" style="font-size:.85rem;color:#64748b;font-weight:600;">Tổng cộng</th>
+                            <th class="text-end"><span class="sw-total">@sum.ToString("N0") đ</span></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="sw-card">
+                <div class="sw-card__head">
+                    <span><i class="bi bi-truck me-2"></i>Thông tin giao hàng</span>
+                    <div class="d-flex gap-2 flex-wrap">
+                        @if (Model.Status == OrderStatusEnum.New || Model.Status == OrderStatusEnum.Accepted)
+                        {
+                            <button type="button" class="sw-btn-outline sw-btn-outline--blue" data-bs-toggle="modal" data-bs-target="#editDeliveryModal">
+                                <i class="bi bi-pencil-square"></i> Sửa
+                            </button>
+                            <form asp-action="Cancel" asp-route-id="@Model.OrderID" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="sw-btn-outline sw-btn-outline--red">
+                                    <i class="bi bi-x-circle"></i> Hủy đơn
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+                <div class="sw-card__body">
+                    <div class="sw-info-row">
+                        <div class="sw-info-row__label">Tỉnh / thành</div>
+                        <div class="sw-info-row__value">@(string.IsNullOrWhiteSpace(Model.DeliveryProvince) ? "—" : Model.DeliveryProvince)</div>
+                    </div>
+                    <div class="sw-info-row">
+                        <div class="sw-info-row__label">Địa chỉ & liên hệ</div>
+                        <div class="sw-info-row__value" style="white-space:pre-line;">@(string.IsNullOrWhiteSpace(Model.DeliveryAddress) ? "—" : Model.DeliveryAddress)</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.ShipperName))
+                    {
+                        <div class="sw-info-row">
+                            <div class="sw-info-row__label">Shipper</div>
+                            <div class="sw-info-row__value">@Model.ShipperName — @Model.ShipperPhone</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> @if (Model.Status == OrderStatusEnum.New || Model.Status == OrderStatusEnum.Accepted)
+{
+    <div class="modal fade sw-modal" id="editDeliveryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-truck me-2" style="color:#1a56db;"></i>Sửa thông tin giao hàng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-action="UpdateDelivery" asp-route-id="@Model.OrderID" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body p-4">
+                        <div class="alert alert-info d-flex align-items-start gap-2 rounded-3 mb-3">
+                            <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+                            <div>Chỉ áp dụng khi đơn còn trạng thái <strong>Vừa tạo</strong> hoặc <strong>Đã duyệt</strong>.</div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="sw-modal-label">Số điện thoại nhận hàng</label>
+                                <input name="deliveryPhone" class="sw-modal-input" value="@deliveryPhone" placeholder="0912 345 678" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="sw-modal-label">Tỉnh / thành</label>
+                                <select name="deliveryProvince" class="sw-modal-input">
+                                    <option value="">— Chọn tỉnh / thành —</option>
+                                    @foreach (var p in provinces)
+                                    {
+                                        if ((Model.DeliveryProvince ?? "") == p.ProvinceName)
+                                        {
+                                            <option value="@p.ProvinceName" selected>@p.ProvinceName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="sw-modal-label">Địa chỉ giao hàng</label>
+                                <textarea name="deliveryAddress" class="sw-modal-input" rows="3" placeholder="Số nhà, đường, phường/xã…">@deliveryStreet</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="sw-btn-outline sw-btn-outline--gray" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="sw-btn-save">
+                            <i class="bi bi-save"></i> Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

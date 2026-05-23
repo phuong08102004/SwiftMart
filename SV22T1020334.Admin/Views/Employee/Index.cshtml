@@ -1,0 +1,98 @@
+﻿@model SV22T1020334.Models.Common.PaginationSearchInput
+
+@{
+    ViewData["Title"] = "Quản lý Nhân viên";
+}
+
+@section PageToolBar {
+
+    <a href="~/Employee/Create"
+       class="btn btn-primary shadow-sm px-4">
+
+        <i class="bi bi-plus-circle me-1"></i>
+        Bổ sung
+
+    </a>
+
+}
+
+<!-- SEARCH CARD -->
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <form id="formSearch"
+              method="get"
+              action="~/Employee/Search"
+              data-target="searchResult"
+              onsubmit="paginationSearch(event, this, 1)">
+
+            <div class="row g-3 align-items-center">
+
+                <!-- INPUT -->
+                <div class="col-lg-10 col-md-9 col-12">
+
+                    <input type="hidden"
+                           name="PageSize"
+                           value="@Model?.PageSize ?? 10" />
+
+                    <div class="input-group search-group">
+
+                        <span class="input-group-text bg-white border-end-0">
+
+                            <i class="bi bi-search text-muted"></i>
+
+                        </span>
+
+                        <input type="text"
+                               name="SearchValue"
+                               value="@Model?.SearchValue"
+                               class="form-control border-start-0"
+                               placeholder="Tìm theo tên nhân viên..."
+                               autofocus />
+
+                    </div>
+
+                </div>
+
+                <!-- BUTTON -->
+                <div class="col-lg-2 col-md-3 col-12">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+
+                        <i class="bi bi-search"></i>
+                        Tìm kiếm
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- RESULT -->
+<div id="searchResult"></div>
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            paginationSearch(
+                null,
+                document.getElementById("formSearch"),
+                1
+            );
+
+        });
+
+    </script>
+
+}

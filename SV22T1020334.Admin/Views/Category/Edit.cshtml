@@ -1,0 +1,78 @@
+﻿@model Category
+@{
+}
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu dữ liệu
+    </button>
+    <a href="~/Category" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+<div class="row justify-content-center">
+    <div class="col-12">
+        @Html.ValidationMessage("Error", new { @class = "text-danger" })
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-tags me-2"></i>
+                    Thông tin loại hàng
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="formEdit" method="post" action="~/Category/SaveData" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="CategoryID" />
+                    <input type="hidden" asp-for="Photo" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên loại hàng</label>
+                        <input type="text" asp-for="CategoryName"
+                               class="form-control"
+                               placeholder="Nhập tên loại hàng" autofocus />
+                        <span asp-validation-for="CategoryName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea class="form-control" asp-for="Description"
+                                  rows="4"
+                                  placeholder="Nhập mô tả loại hàng"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ảnh loại hàng</label>
+                        <div class="d-flex align-items-center gap-3">
+                            <img id="photoPreview"
+                                 src="@(string.IsNullOrWhiteSpace(Model.Photo) ? Url.Content("~/images/categories/no-image.png") : Url.Content("~/images/categories/" + Model.Photo))"
+                                 style="width:100px;height:100px;object-fit:cover;border-radius:8px;border:1px solid #dee2e6;" />
+                            <div>
+                                <input type="file" name="photoFile" id="photoFile"
+                                       class="form-control"
+                                       accept="image/*"
+                                       onchange="previewPhoto(this)" />
+                                <small class="text-muted">Chọn file ảnh (jpg, png, gif...). Để trống nếu không muốn thay đổi.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('photoPreview').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

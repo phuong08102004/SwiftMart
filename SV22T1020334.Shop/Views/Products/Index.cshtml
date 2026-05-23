@@ -1,0 +1,254 @@
+﻿@model PagedResult<Product>
+@{
+    ViewData["Title"] = "Danh mục mặt hàng";
+    var categories = ViewBag.Categories as List<Category> ?? new();
+    var s = ViewBag.Search as ProductSearchInput ?? new ProductSearchInput();
+    var dataItems = Model?.DataItems ?? new List<Product>();
+    var rowCount = Model?.RowCount ?? 0;
+    var pageSize = Model?.PageSize > 0 ? Model.PageSize : 12;
+    var curPage = Model?.Page > 0 ? Model.Page : 1;
+
+    Dictionary<string, string> PageRoute(int page) => new()
+    {
+        ["CategoryID"] = s.CategoryID.ToString(),
+        ["SearchValue"] = s.SearchValue ?? "",
+        ["MinPrice"] = s.MinPrice > 0 ? s.MinPrice.ToString() : "",
+        ["MaxPrice"] = s.MaxPrice > 0 ? s.MaxPrice.ToString() : "",
+        ["Page"] = page.ToString(),
+        ["PageSize"] = pageSize.ToString()
+    };
+
+    var totalPages = rowCount > 0 ? (int)Math.Ceiling(rowCount / (double)pageSize) : 1;
+    var pgStart = Math.Max(1, curPage - 2);
+    var pgEnd = Math.Min(totalPages, curPage + 2);
+    if (pgEnd - pgStart < 4)
+    {
+        if (pgStart == 1) pgEnd = Math.Min(totalPages, pgStart + 4);
+        else pgStart = Math.Max(1, pgEnd - 4);
+    }
+}
+
+<div class="container mt-4 mb-5">
+    @* ===== INTRO ===== *@
+    <div class="cat-intro">
+        <div>
+            <div class="cat-intro__breadcrumb">
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <i class="bi bi-chevron-right" style="font-size:.7rem"></i>
+                <span>Mặt hàng</span>
+            </div>
+            <h1 class="cat-intro__title">Danh mục mặt hàng</h1>
+            <p class="cat-intro__sub">Lọc theo loại, tên hoặc khoảng giá — chỉ hiển thị sản phẩm đang bán.</p>
+        </div>
+        <span class="cat-count-pill">
+            <i class="bi bi-grid-3x3-gap"></i>
+            Tìm thấy <strong>@rowCount</strong> mặt hàng
+        </span>
+    </div>
+
+    <div class="cat-layout">
+
+        @* ===== SIDEBAR ===== *@
+        <aside class="cat-sidebar">
+            <form method="get" id="filterForm">
+                <input type="hidden" name="PageSize" value="@pageSize" />
+                <input type="hidden" name="Page" value="1" />
+
+                @* Danh mục *@
+                <div class="cat-sidebar__section">
+                    <div class="cat-sidebar__title"><i class="bi bi-grid"></i>Lọc theo danh mục</div>
+                    <div class="cat-radio-list">
+                        <label class="cat-radio-item @(s.CategoryID == 0 ? "active" : "")">
+                            <input type="radio" name="CategoryID" value="0"
+                                   @(s.CategoryID == 0 ? "checked" : "")
+                                   onchange="document.getElementById('filterForm').submit()" />
+                            Tất cả danh mục
+                        </label>
+                        @foreach (var c in categories)
+                        {
+                            <label class="cat-radio-item @(s.CategoryID == c.CategoryID ? "active" : "")">
+                                <input type="radio" name="CategoryID" value="@c.CategoryID"
+                                       @(s.CategoryID == c.CategoryID ? "checked" : "")
+                                       onchange="document.getElementById('filterForm').submit()" />
+                                @c.CategoryName
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                @* Khoảng giá *@
+                <div class="cat-sidebar__section">
+                    <div class="cat-sidebar__title"><i class="bi bi-cash-coin"></i>Mức giá</div>
+                    <div class="price-row">
+                        <div>
+                            <label>Từ</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" step="1000" min="0" name="MinPrice"
+                                       value="@(s.MinPrice > 0 ? s.MinPrice.ToString() : "")"
+                                       class="form-control" placeholder="0" />
+                                <span class="input-group-text small">đ</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Đến</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" step="1000" min="0" name="MaxPrice"
+                                       value="@(s.MaxPrice > 0 ? s.MaxPrice.ToString() : "")"
+                                       class="form-control" placeholder="∞" />
+                                <span class="input-group-text small">đ</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-sm w-100 mt-2 fw-semibold"
+                            style="background:var(--primary);color:white;border-radius:50px;">
+                        <i class="bi bi-funnel me-1"></i>Áp dụng
+                    </button>
+                </div>
+
+                @* Tìm kiếm *@
+                <div class="cat-sidebar__section">
+                    <div class="cat-sidebar__title"><i class="bi bi-search"></i>Tên hàng</div>
+                    <div class="input-group input-group-sm">
+                        <input name="SearchValue" value="@s.SearchValue"
+                               class="form-control" placeholder="Nhập từ khóa…" />
+                        <button class="btn btn-sm" type="submit"
+                                style="background:var(--primary);color:white;">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                @* Xóa lọc *@
+                @if (s.CategoryID != 0 || !string.IsNullOrEmpty(s.SearchValue) || s.MinPrice > 0 || s.MaxPrice > 0)
+                {
+                    <a asp-action="Index"
+                       asp-route-CategoryID="0"
+                       asp-route-SearchValue=""
+                       asp-route-MinPrice=""
+                       asp-route-MaxPrice=""
+                       asp-route-Page="1"
+                       asp-route-PageSize="@pageSize"
+                       class="btn btn-outline-secondary btn-sm w-100 mt-1">
+                        <i class="bi bi-x-circle me-1"></i>Xóa bộ lọc
+                    </a>
+                }
+            </form>
+        </aside>
+
+        @* ===== NỘI DUNG SẢN PHẨM ===== *@
+        <div class="cat-main">
+
+            <div class="cat-sortbar">
+                <span>Tìm thấy <strong style="color:var(--text)">@rowCount</strong> sản phẩm</span>
+            </div>
+
+            @if (dataItems.Count == 0)
+            {
+                <div class="cat-empty">
+                    <i class="bi bi-inbox"></i>
+                    <p class="fw-semibold mb-1" style="color:var(--text)">Không có mặt hàng phù hợp</p>
+                    <p class="text-secondary small mb-3">Thử bỏ bớt bộ lọc hoặc đổi từ khóa.</p>
+                    <a class="btn btn-sm fw-semibold"
+                       style="background:var(--primary);color:white;border-radius:50px;padding:.5rem 1.4rem;"
+                       asp-action="Index"
+                       asp-route-CategoryID="0"
+                       asp-route-SearchValue=""
+                       asp-route-MinPrice=""
+                       asp-route-MaxPrice=""
+                       asp-route-Page="1"
+                       asp-route-PageSize="@pageSize">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Xóa bộ lọc
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var p in dataItems)
+                    {
+                        <div class="col-6 col-lg-4 col-xxl-3">
+                            <article class="sw-product-card">
+                                <a asp-action="Details" asp-route-id="@p.ProductID" class="sw-product-img">
+                                    <img src="~/images/products/@ProductImage.FileName(p.Photo)"
+                                         alt="@p.ProductName"
+                                         onerror="this.src='/images/products/nophoto.png'" />
+                                </a>
+                                <div class="sw-product-body">
+                                    <a asp-action="Details" asp-route-id="@p.ProductID" class="sw-product-name">
+                                        @p.ProductName
+                                    </a>
+                                    <div class="sw-product-price">
+                                        @p.Price.ToString("N0") đ
+                                        <span class="sw-product-unit">/ @p.Unit</span>
+                                    </div>
+                                    <form asp-controller="Cart" asp-action="Add" method="post">
+                                        <input type="hidden" name="productId" value="@p.ProductID" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn btn-sm w-100 fw-semibold"
+                                                style="background:var(--primary-light);color:var(--primary);border-radius:50px;">
+                                            <i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ
+                                        </button>
+                                    </form>
+                                </div>
+                            </article>
+                        </div>
+                    }
+                </div>
+            }
+
+            @* ===== PHÂN TRANG ===== *@
+            @if (totalPages > 1)
+            {
+                <nav class="mt-5 pt-2" aria-label="Phân trang">
+                    <ul class="pagination justify-content-center flex-wrap mb-0">
+
+                        <li class="page-item @(curPage <= 1 ? "disabled" : "")">
+                            <a class="page-link" aria-label="Trang trước"
+                               asp-action="Index" asp-all-route-data="@PageRoute(curPage - 1)">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+
+                        @if (pgStart > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="@PageRoute(1)">1</a>
+                            </li>
+                        }
+                        @if (pgStart > 2)
+                        {
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        }
+
+                        @for (var i = pgStart; i <= pgEnd; i++)
+                        {
+                            <li class="page-item @(i == curPage ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="@PageRoute(i)">@i</a>
+                            </li>
+                        }
+
+                        @if (pgEnd < totalPages - 1)
+                        {
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        }
+                        @if (pgEnd < totalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="@PageRoute(totalPages)">@totalPages</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(curPage >= totalPages ? "disabled" : "")">
+                            <a class="page-link" aria-label="Trang sau"
+                               asp-action="Index" asp-all-route-data="@PageRoute(curPage + 1)">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+            }
+
+        </div>
+    </div>
+</div>

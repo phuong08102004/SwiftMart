@@ -1,0 +1,96 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="shop-auth-shell">
+    <div class="shop-back-nav shop-back-nav--auth">
+        <a asp-controller="Home" asp-action="Index" class="shop-back-link shop-back-link--smart">
+            <i class="bi bi-arrow-left"></i><span>Quay lại SwiftMart</span>
+        </a>
+    </div>
+
+    <div class="row shop-auth-page g-4 g-lg-5 align-items-stretch">
+        <div class="col-lg-5 d-none d-lg-flex shop-auth-aside">
+            <div class="shop-auth-aside__content">
+                <p class="shop-auth-aside__eyebrow text-uppercase">Gia nhập cộng đồng</p>
+                <h2 class="display-6 fw-bold">Trở thành thành viên Swift<span class="text-warning">Mart</span></h2>
+                <p class="lead">Chỉ cần vài phút để tận hưởng trải nghiệm mua sắm thông minh và nhận hàng ngàn ưu đãi hấp dẫn.</p>
+                <ul class="shop-auth-aside__list">
+                    <li><i class="bi bi-shield-check me-2"></i> Bảo mật thông tin tuyệt đối</li>
+                    <li><i class="bi bi-lightning-charge me-2"></i> Đặt hàng siêu tốc</li>
+                    <li><i class="bi bi-gift me-2"></i> Tích điểm đổi quà cho mọi đơn hàng</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-7 col-xl-6 mx-auto ms-lg-0">
+            <div class="auth-panel-intro text-center text-lg-start">
+                <div class="auth-icon-stack mb-3">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <p class="auth-panel-kicker mb-0"><i class="bi bi-stars text-warning"></i> Đăng ký chỉ trong 60 giây</p>
+                <h1 class="auth-panel-title">Tạo tài khoản mới</h1>
+                <p class="auth-panel-lead">Khởi đầu hành trình mua sắm tuyệt vời tại hệ thống siêu thị SwiftMart.</p>
+            </div>
+
+            <div class="card auth-card-accent card-shop shadow-sm border-0">
+                <div class="card-header bg-white py-3 d-flex align-items-center gap-2 border-0">
+                    <i class="bi bi-pencil-square text-primary"></i>
+                    <span class="fw-bold">Thông tin đăng ký</span>
+                </div>
+                <div class="card-body pt-0">
+                    <form asp-action="Register" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                        <div class="mb-3 auth-field">
+                            <label asp-for="Email" class="form-label fw-semibold small">Email đăng nhập</label>
+                            <div class="input-group input-group-lg custom-input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope"></i></span>
+                                <input asp-for="Email" class="form-control border-start-0" placeholder="vidu@email.com" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3 auth-field">
+                            <label asp-for="Password" class="form-label fw-semibold small">Mật khẩu</label>
+                            <div class="input-group input-group-lg custom-input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock"></i></span>
+                                <input asp-for="Password" type="password" class="form-control border-start-0" placeholder="Tối thiểu 6 ký tự" />
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4 auth-field">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold small">Xác nhận mật khẩu</label>
+                            <div class="input-group input-group-lg custom-input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock-fill"></i></span>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control border-start-0" placeholder="Nhập lại mật khẩu" />
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 py-2 fw-bold rounded-3 shadow-sm">
+                            <i class="bi bi-check2-circle me-2"></i>ĐĂNG KÝ NGAY
+                        </button>
+
+                        <div class="auth-trust-row mt-3 d-flex justify-content-center gap-3 small text-muted">
+                            <span><i class="bi bi-patch-check-fill text-success"></i> Miễn phí</span>
+                            <span><i class="bi bi-envelope-check-fill text-success"></i> Xác thực nhanh</span>
+                        </div>
+
+                        <hr class="my-4 text-muted opacity-25">
+
+                        <p class="mb-0 text-center text-secondary">
+                            Bạn đã là thành viên? <a asp-action="Login" class="fw-bold text-primary text-decoration-none">Đăng nhập tại đây</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

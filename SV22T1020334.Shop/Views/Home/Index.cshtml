@@ -1,0 +1,141 @@
+﻿@model PagedResult<Product>
+@{
+    ViewData["Title"] = "Trang chủ";
+    var categories = ViewBag.Categories as List<Category> ?? new();
+}
+
+<div class="container mt-4 mb-5">
+    <section aria-label="Danh mục nhanh">
+        <div class="sw-cat-strip">
+            <a class="sw-cat-pill sw-cat-pill--active" asp-controller="Products" asp-action="Index" asp-route-CategoryID="0">
+                <i class="bi bi-grid-3x3-gap"></i> Tất cả
+            </a>
+            @foreach (var c in categories)
+            {
+                <a class="sw-cat-pill" asp-controller="Products" asp-action="Index" asp-route-CategoryID="@c.CategoryID">
+                    <i class="bi bi-tag"></i> @c.CategoryName
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="sw-hero" aria-label="Banner nổi bật">
+        <article class="sw-hero__main">
+            <span class="sw-hero__eyebrow"><i class="bi bi-lightning-charge-fill me-1"></i>Bộ sưu tập mới 2026</span>
+            <h1 class="sw-hero__title">Mua sắm <span>thông minh</span><br />Giá tốt mỗi ngày</h1>
+            <p class="sw-hero__lead">Hàng ngàn sản phẩm chất lượng — lọc theo danh mục, so sánh giá, đặt hàng nhanh chóng chỉ vài bước đơn giản.</p>
+            <div class="sw-hero__actions">
+                <a class="btn-hero-primary" asp-controller="Products" asp-action="Index">
+                    <i class="bi bi-bag-fill"></i> Mua ngay
+                </a>
+                <a class="btn-hero-outline" asp-controller="Products" asp-action="Index">
+                    <i class="bi bi-tags"></i> Ưu đãi hôm nay
+                </a>
+            </div>
+        </article>
+        <div class="sw-hero__side">
+            <a class="sw-mini-card" asp-controller="Products" asp-action="Index">
+                <div>
+                    <div class="sw-mini-card__title">⚡ Deal nhanh</div>
+                    <div class="sw-mini-card__sub">Sản phẩm hot trong tuần</div>
+                    <span class="btn-mini">Xem ngay</span>
+                </div>
+                <div class="sw-mini-card__ico sw-mini-card__ico--yellow">🛍️</div>
+            </a>
+            <a class="sw-mini-card" asp-controller="Products" asp-action="Index">
+                <div>
+                    <div class="sw-mini-card__title">🎁 Combo tiết kiệm</div>
+                    <div class="sw-mini-card__sub">Mua nhiều, lợi hơn</div>
+                    <span class="btn-mini">Khám phá</span>
+                </div>
+                <div class="sw-mini-card__ico sw-mini-card__ico--blue">📦</div>
+            </a>
+        </div>
+    </section>
+
+    <div class="sw-trust">
+        <div class="sw-trust__item">
+            <div class="sw-trust__ico"><i class="bi bi-truck"></i></div>
+            <div>
+                <div class="sw-trust__value">Miễn phí vận chuyển</div>
+                <div class="sw-trust__label">Đơn hàng từ 500.000đ</div>
+            </div>
+        </div>
+        <div class="sw-trust__item">
+            <div class="sw-trust__ico"><i class="bi bi-shield-check"></i></div>
+            <div>
+                <div class="sw-trust__value">Thanh toán an toàn</div>
+                <div class="sw-trust__label">Bảo mật 100%</div>
+            </div>
+        </div>
+        <div class="sw-trust__item">
+            <div class="sw-trust__ico"><i class="bi bi-arrow-repeat"></i></div>
+            <div>
+                <div class="sw-trust__value">Đổi trả dễ dàng</div>
+                <div class="sw-trust__label">Trong vòng 7 ngày</div>
+            </div>
+        </div>
+        <div class="sw-trust__item">
+            <div class="sw-trust__ico"><i class="bi bi-headset"></i></div>
+            <div>
+                <div class="sw-trust__value">Hỗ trợ 24/7</div>
+                <div class="sw-trust__label">Hotline: 1800 000 000</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="sw-section">
+        <div class="sw-section__head">
+            <div>
+                <div class="sw-section__eyebrow"><i class="bi bi-lightning-charge-fill me-1"></i>Nổi bật hôm nay</div>
+                <h2 class="sw-section__title">Sản phẩm đề xuất</h2>
+                <p class="sw-section__sub">Gợi ý dành cho bạn — chọn xem chi tiết và đặt mua.</p>
+            </div>
+            <a class="btn-see-all" asp-controller="Products" asp-action="Index">
+                Xem tất cả <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-3">
+            @if (Model != null && Model.DataItems != null)
+            {
+                foreach (var p in Model.DataItems)
+                {
+                    <div class="col-6 col-md-4 col-xl-3 col-xxl-2">
+                        <article class="sw-product-card">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@p.ProductID" class="sw-product-img">
+                                <img src="~/images/products/@(string.IsNullOrWhiteSpace(p.Photo) ? "nophoto.png" : p.Photo)"
+                                     alt="@p.ProductName"
+                                     loading="lazy"
+                                     onerror="this.src='/images/products/nophoto.png'" />
+                            </a>
+                            <div class="sw-product-body">
+                                <a asp-controller="Products" asp-action="Details" asp-route-id="@p.ProductID" class="sw-product-name">
+                                    @p.ProductName
+                                </a>
+                                <div class="sw-product-price">
+                                    @p.Price.ToString("N0") đ
+                                    <span class="sw-product-unit" style="font-size: 0.8rem; color: var(--sw-text-muted); font-weight: normal;">/ @p.Unit</span>
+                                </div>
+                                <form asp-controller="Cart" asp-action="Add" method="post" style="margin-top: auto;">
+                                    <input type="hidden" name="productId" value="@p.ProductID" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn w-100 fw-semibold mt-2"
+                                            style="background: var(--sw-primary-light); color: var(--sw-primary); border-radius: 50px; font-size: 0.9rem; padding: 8px 0;">
+                                        <i class="bi bi-cart-plus me-1"></i> Mua ngay
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center text-muted">
+                    <p>Chưa có sản phẩm nào để hiển thị.</p>
+                </div>
+            }
+        </div>
+    </section>
+</div>

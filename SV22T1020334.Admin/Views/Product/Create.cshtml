@@ -1,0 +1,108 @@
+﻿@model Product
+@{
+    ViewBag.Title = "Bổ sung mặt hàng mới";
+}
+
+<div class="card">
+    <div class="card-body">
+        <form action="~/Product/SaveData" method="post" enctype="multipart/form-data">
+            @* Quan trọng: ProductID = 0 để Controller biết đây là thêm mới *@
+            <input type="hidden" asp-for="ProductID" value="0" />
+
+            <div class="row">
+                @* Cột bên trái: Thông tin văn bản *@
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên mặt hàng:</label>
+                        <input type="text" class="form-control" asp-for="ProductName" autofocus>
+                        @Html.ValidationMessageFor(m => m.ProductName, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả chi tiết:</label>
+                        <textarea class="form-control" asp-for="ProductDescription" rows="3"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Loại hàng:</label>
+                            <select class="form-select" asp-for="CategoryID" asp-items="await SelectListHelper.Categories()">
+                            </select>
+                            @Html.ValidationMessageFor(m => m.CategoryID, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Nhà cung cấp:</label>
+                            <select class="form-select" asp-for="SupplierID" asp-items="await SelectListHelper.Suppliers()">
+                            </select>
+                            @Html.ValidationMessageFor(m => m.SupplierID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Đơn vị tính:</label>
+                            <input type="text" class="form-control" asp-for="Unit">
+                            @Html.ValidationMessageFor(m => m.Unit, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Giá bán (VNĐ):</label>
+                            <input type="text" class="form-control money-input" name="Price" value="@Model.Price.ToString("N0")">
+                            @Html.ValidationMessageFor(m => m.Price, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" asp-for="IsSelling">
+                            <label class="form-check-label fw-bold" asp-for="IsSelling">
+                                Mặt hàng này đang được bày bán
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                @* Cột bên phải: Upload ảnh chính *@
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ảnh minh họa:</label>
+                        <input type="file" class="form-control" name="uploadPhoto" accept="image/*"
+                               onchange="document.getElementById('PhotoPreview').src = window.URL.createObjectURL(this.files[0])" />
+                    </div>
+                    <div class="text-center border p-2" style="background: #f8f9fa;">
+                        <img id="PhotoPreview" src="~/images/products/@(string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                             class="img-fluid" style="max-height: 250px;" alt="Preview" />
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Lưu dữ liệu
+                </button>
+                <a href="~/Product" class="btn btn-secondary">
+                    Quay lại
+                </a>
+            </div>
+
+            @* Hiển thị lỗi tổng quát từ Server nếu có *@
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey("Error"))
+            {
+                <div class="alert alert-danger mt-3">
+                    @Html.ValidationMessage("Error")
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Nếu bạn dùng thư viện AutoNumeric hoặc tương tự để định dạng tiền tệ
+            $('.money-input').on('focus', function () {
+                $(this).select();
+            });
+        });
+    </script>
+}

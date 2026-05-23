@@ -1,0 +1,103 @@
+﻿@model SV22T1020334.Shop.Models.CheckoutViewModel
+@using SV22T1020334.Models.DataDictionary
+@{
+    ViewData["Title"] = "Đặt mua";
+    var provinces = ViewBag.Provinces as List<Province> ?? new List<Province>();
+    var cart = ViewBag.CheckoutCart as List<SV22T1020334.Models.Sales.OrderDetailViewInfo> ?? new List<SV22T1020334.Models.Sales.OrderDetailViewInfo>();
+    var checkoutSource = ViewBag.CheckoutSource as string ?? "";
+    decimal total = cart.Sum(x => x.Quantity * x.SalePrice);
+}
+
+<div class="container mt-4">
+
+    <div class="mb-3">
+        <a asp-controller="Cart" asp-action="Index" class="text-decoration-none text-secondary fw-medium">
+            <i class="bi bi-arrow-left"></i> Quay lại giỏ hàng
+        </a>
+    </div>
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-2">Xác nhận đặt hàng</h2>
+        <p class="text-secondary mb-0">Kiểm tra tỉnh/thành, số điện thoại và địa chỉ nhận hàng.</p>
+    </div>
+
+    <div class="checkout-page-wrapper">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="checkout-box h-100">
+                    <div class="checkout-box-title">
+                        <i class="bi bi-geo-alt text-primary"></i> Thông tin giao hàng
+                    </div>
+
+                    <div class="checkout-alert" role="note">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Dữ liệu được <strong>điền sẵn từ tài khoản</strong> (nếu có). Thay đổi tại đây <strong>không cập nhật</strong> vào mục Hồ sơ.
+                    </div>
+
+                    <form asp-action="Index" method="post">
+                        <input type="hidden" name="source" value="@checkoutSource" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="DeliveryProvince" class="form-label fw-medium text-dark mb-2">Tỉnh/Thành giao hàng <span class="text-danger">*</span></label>
+                            <select asp-for="DeliveryProvince" class="form-select"
+                                    asp-items="@(new SelectList(provinces, "ProvinceName", "ProvinceName"))">
+                                <option value="">-- Chọn tỉnh / thành phố --</option>
+                            </select>
+                            <span asp-validation-for="DeliveryProvince" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="DeliveryPhone" class="form-label fw-medium text-dark mb-2">Số điện thoại nhận hàng <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                <input asp-for="DeliveryPhone" class="form-control" placeholder="Nhập số điện thoại liên hệ..." autocomplete="tel" />
+                            </div>
+                            <span asp-validation-for="DeliveryPhone" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="DeliveryAddress" class="form-label fw-medium text-dark mb-2">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                            <textarea asp-for="DeliveryAddress" class="form-control" rows="4" placeholder="Ví dụ: Số nhà 123, Đường Lê Lợi, Phường Bến Thành..."></textarea>
+                            <span asp-validation-for="DeliveryAddress" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <button type="submit" class="btn-checkout-submit mt-2">
+                            HOÀN TẤT ĐẶT HÀNG
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="checkout-box position-sticky" style="top: 20px;">
+                    <div class="checkout-box-title">
+                        <i class="bi bi-bag-check text-primary"></i> Đơn hàng (@cart.Count sản phẩm)
+                    </div>
+
+                    <div class="mt-4">
+                        @foreach (var l in cart)
+                        {
+                            <div class="checkout-item">
+                                <div class="pe-3">
+                                    <div class="item-name">@l.ProductName</div>
+                                    <div class="text-muted" style="font-size: 13px;">Số lượng: <strong>@l.Quantity</strong></div>
+                                </div>
+                                <div class="text-dark fw-bold text-nowrap" style="font-size: 15px;">@((l.Quantity * l.SalePrice).ToString("N0")) đ</div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="checkout-total">
+                        <span class="fw-bold" style="font-size: 16px; color: #38383d;">Tổng thanh toán</span>
+                        <span class="fw-bold" style="font-size: 24px; color: #0d6efd;">@total.ToString("N0") đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

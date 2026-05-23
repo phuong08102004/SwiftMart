@@ -1,0 +1,216 @@
+﻿@using System.Security.Claims
+@using SV22T1020334.BusinessLayers
+@using SV22T1020334.Models.Common
+@using SV22T1020334.Models
+@using SV22T1020334.Models.Sales
+@{
+    var isAuth = User?.Identity?.IsAuthenticated == true;
+    string? Fn(string t) => User?.FindFirst(t)?.Value;
+    var display = Fn("DisplayName") ?? Fn("UserName");
+    var displayInitial = !string.IsNullOrWhiteSpace(display) ? display.Trim()[0].ToString().ToUpperInvariant() : "?";
+
+    var cart = SV22T1020334.Shop.ShopCartHelper.GetCart() ?? new List<OrderDetailViewInfo>();
+    var cartCount = cart.Sum(x => x.Quantity);
+
+    var navCategories = (await CatalogDataService.ListCategoriesAsync(new PaginationSearchInput
+    {
+        Page = 1,
+        PageSize = 10,
+        SearchValue = ""
+    })).DataItems ?? new List<SV22T1020334.Models.Catalog.Category>();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · SwiftMart</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+    <header class="sw-header">
+        <div class="sw-header__inner">
+            <a class="sw-logo" asp-controller="Home" asp-action="Index">
+                <span class="sw-logo__text">Swift<span>Mart</span></span>
+            </a>
+
+            <form class="sw-search" method="get" asp-controller="Products" asp-action="Index" id="searchForm">
+                <div class="sw-search__wrap">
+                    <input id="searchInput" name="SearchValue" value="@(ViewBag.SearchValue ?? "")"
+                           class="sw-search__input" placeholder="Tìm kiếm sản phẩm..." autocomplete="off" />
+                    <button class="sw-search__btn" type="submit">Tìm</button>
+                    <div id="searchSuggest" class="sw-search-suggest"></div>
+                </div>
+            </form>
+
+            <div class="sw-actions">
+                @if (isAuth)
+                {
+                    <a class="sw-user-chip" asp-controller="Account" asp-action="Profile">
+                        <span class="sw-user-avatar">@displayInitial</span>
+                        <span>@display</span>
+                    </a>
+                }
+                else
+                {
+                    <a class="sw-action-btn" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-person"></i>
+                    </a>
+                }
+
+                <div style="position: relative; display: inline-block;">
+                    <a class="sw-action-btn" asp-controller="Orders" asp-action="Index" id="ordersBtn">
+                        <i class="bi bi-receipt"></i>
+                    </a>
+                    <div class="sw-cart-dropdown" id="ordersDropdown" style="display:none; right: 0;">
+                        <div class="p-3 text-center text-muted" style="font-size: 14px;">
+                            Chưa có đơn hàng nào gần đây.
+                        </div>
+                        <a class="sw-cart-viewall" asp-controller="Orders" asp-action="Index">Xem tất cả đơn hàng</a>
+                    </div>
+                </div>
+
+                <div style="position: relative; display: inline-block;">
+                    <a class="sw-action-btn" asp-controller="Cart" asp-action="Index" id="cartBtn">
+                        <i class="bi bi-cart"></i>
+                        @if (cartCount > 0)
+                        {
+                            <span class="sw-cart-badge">@cartCount</span>
+                        }
+                    </a>
+                    <div class="sw-cart-dropdown" id="cartDropdown" style="display:none; right: 0;">
+                        @if (cart.Any())
+                        {
+                            foreach (var item in cart.Take(5))
+                            {
+                                <div class="sw-cart-item">
+                                    <div class="sw-cart-name">@item.ProductName</div>
+                                    <div class="sw-cart-qty"><span>x @item.Quantity</span></div>
+                                </div>
+                            }
+                            <a class="sw-cart-viewall" asp-controller="Cart" asp-action="Index">Xem giỏ hàng</a>
+                        }
+                        else
+                        {
+                            <div class="p-2 text-center">Giỏ hàng trống</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sw-nav-bar">
+            <div class="sw-nav-container">
+                <div class="sw-nav-links">
+                    <a class="sw-nav-item" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    <a class="sw-nav-item" asp-controller="Products" asp-action="Index" asp-route-CategoryID="0">Tất cả</a>
+                </div>
+
+                <div class="sw-category-dropdown">
+                    <span class="sw-category-btn">
+                        <i class="bi bi-list"></i> Danh mục
+                    </span>
+                    <div class="sw-cat-menu">
+                        @foreach (var c in navCategories)
+                        {
+                            <a class="sw-cat-item" asp-controller="Products" asp-action="Index" asp-route-CategoryID="@c.CategoryID">
+                                @c.CategoryName
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <div class="sw-nav-right d-none d-md-block">
+                    <span>Hotline: <strong>1800.0000</strong></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="sw-main">
+        @RenderBody()
+    </main>
+
+    <footer class="sw-footer">
+        <div class="sw-footer__top">
+            <div class="sw-footer__inner">
+                <div class="sw-footer__col">
+                    <a class="sw-logo" asp-controller="Home" asp-action="Index">
+                        <span class="sw-logo__text">Swift<span>Mart</span></span>
+                    </a>
+                    <p class="sw-footer__desc">
+                        Hệ thống siêu thị mini tiện lợi, cung cấp hàng ngàn sản phẩm chất lượng với giá tốt mỗi ngày. Mua sắm dễ dàng, giao hàng nhanh chóng.
+                    </p>
+                    <div class="sw-footer__social">
+                        <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" title="TikTok"><i class="bi bi-tiktok"></i></a>
+                        <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="sw-footer__col">
+                    <h4 class="sw-footer__title">Khách hàng</h4>
+                    <ul class="sw-footer__list">
+                        <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Chính sách bảo mật</a></li>
+                        <li><a href="#">Tích điểm thành viên</a></li>
+                    </ul>
+                </div>
+                <div class="sw-footer__col">
+                    <h4 class="sw-footer__title">Về chúng tôi</h4>
+                    <ul class="sw-footer__list">
+                        <li><a href="#">Giới thiệu SwiftMart</a></li>
+                        <li><a href="#">Hệ thống cửa hàng</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                        <li><a href="#">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="sw-footer__col">
+                    <h4 class="sw-footer__title">Tổng đài hỗ trợ</h4>
+                    <div class="sw-footer__contact">
+                        <i class="bi bi-telephone"></i>
+                        <div>
+                            <strong>1800.0000</strong>
+                            <span>(Miễn phí, 8h - 22h)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="sw-footer__bottom">
+            <div class="sw-footer__inner">
+                <p>© @DateTime.Now.Year SwiftMart. Tất cả các quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Logic hover cho Cart
+            $("#cartBtn").parent().hover(
+                function () { $("#cartDropdown").stop(true, true).fadeIn(200); },
+                function () { $("#cartDropdown").stop(true, true).fadeOut(200); }
+            );
+
+            // Logic hover cho Orders
+            $("#ordersBtn").parent().hover(
+                function () { $("#ordersDropdown").stop(true, true).fadeIn(200); },
+                function () { $("#ordersDropdown").stop(true, true).fadeOut(200); }
+            );
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

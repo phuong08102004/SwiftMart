@@ -1,0 +1,185 @@
+﻿@model List<SV22T1020334.Models.Sales.OrderDetailViewInfo>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = Model.Sum(x => x.Quantity * x.SalePrice);
+    int totalQty = Model.Sum(x => x.Quantity);
+}
+
+<div class="container mt-4 mb-5">
+    <a asp-controller="Products" asp-action="Index" class="sw-back">
+        <i class="bi bi-arrow-left"></i> Tiếp tục mua sắm
+    </a>
+
+    <div class="sw-cart-banner">
+        <div class="sw-cart-banner__crumb">
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a> / Giỏ hàng
+        </div>
+        <h1><i class="bi bi-bag me-2"></i>Giỏ hàng của bạn</h1>
+        <p>Kiểm tra sản phẩm và số lượng trước khi đặt mua.</p>
+        <i class="bi bi-cart3 sw-cart-banner__icon"></i>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="sw-empty">
+            <div class="sw-empty__icon"><i class="bi bi-cart-x"></i></div>
+            <div class="sw-empty__title">Giỏ hàng đang trống</div>
+            <p class="sw-empty__sub">Khám phá danh mục mặt hàng và thêm sản phẩm yêu thích vào giỏ.</p>
+            <a asp-controller="Products" asp-action="Index" class="sw-btn-primary">
+                <i class="bi bi-bag-heart"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="sw-cart-toolbar mb-3">
+                    <span class="sw-cart-count">
+                        <i class="bi bi-list-ul me-1"></i>
+                        @Model.Count sản phẩm trong giỏ
+                    </span>
+                </div>
+
+                @foreach (var line in Model)
+                {
+                    <div class="sw-cart-item">
+                        <img src="~/images/products/@(string.IsNullOrWhiteSpace(line.Photo) ? "nophoto.png" : line.Photo)"
+                             alt="@line.ProductName"
+                             class="sw-cart-item__img"
+                             onerror="this.src='/images/products/nophoto.png'" />
+
+                        <div class="sw-cart-item__info">
+                            <div class="sw-cart-item__name">@line.ProductName</div>
+                            <div class="sw-cart-item__unit">@line.SalePrice.ToString("N0") đ / sản phẩm</div>
+                        </div>
+
+                        <div class="sw-cart-item__qty">
+                            <form asp-action="Update" method="post" class="d-flex align-items-center gap-2 js-cart-auto-update">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@line.ProductID" />
+                                <span class="sw-cart-item__qty-label">SL</span>
+                                <input type="number" name="quantity" value="@line.Quantity" min="1"
+                                       class="sw-cart-item__qty-input js-cart-qty" />
+                            </form>
+                        </div>
+
+                        <div class="sw-cart-item__subtotal">
+                            @((line.Quantity * line.SalePrice).ToString("N0")) đ
+                        </div>
+
+                        <form asp-action="Remove" method="post"
+                              onsubmit="return confirm('Xóa sản phẩm này khỏi giỏ?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@line.ProductID" />
+                            <button type="submit" class="sw-btn-remove">
+                                <i class="bi bi-trash"></i> Xóa
+                            </button>
+                        </form>
+                    </div>
+                }
+
+                <div class="d-flex justify-content-end mt-2">
+                    <form asp-action="Clear" method="post"
+                          onsubmit="return confirm('Xóa toàn bộ giỏ hàng?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="sw-btn-remove">
+                            <i class="bi bi-trash3"></i> Xóa toàn bộ giỏ
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sw-summary">
+                    <div class="sw-summary__head">
+                        <i class="bi bi-receipt-cutoff"></i> Tóm tắt đơn hàng
+                    </div>
+                    <div class="sw-summary__body">
+                        <div class="sw-summary__row">
+                            <span>Tạm tính (@totalQty sản phẩm)</span>
+                            <strong>@total.ToString("N0") đ</strong>
+                        </div>
+                        <div class="sw-summary__row">
+                            <span>Phí vận chuyển</span>
+                            <strong style="color:#16a34a;">
+                                @(total >= 500000 ? "Miễn phí" : "Tính khi đặt")
+                            </strong>
+                        </div>
+                        <div class="sw-summary__divider"></div>
+                        <div class="sw-summary__total">
+                            <span class="sw-summary__total-label">Tổng cộng</span>
+                            <span class="sw-summary__total-price">@total.ToString("N0") đ</span>
+                        </div>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="sw-btn-checkout" asp-controller="Checkout" asp-action="Index">
+                                <i class="bi bi-truck"></i> Tiến hành đặt mua
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="sw-btn-checkout"
+                               asp-controller="Account" asp-action="Login"
+                               asp-route-returnUrl="@Url.Action("Index", "Checkout")">
+                                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để đặt mua
+                            </a>
+                        }
+
+                        <a class="sw-btn-continue" asp-controller="Products" asp-action="Index">
+                            <i class="bi bi-plus-lg"></i> Thêm sản phẩm khác
+                        </a>
+
+                        @if (total >= 500000)
+                        {
+                            <div class="sw-shipping-note">
+                                <i class="bi bi-truck"></i>
+                                Đơn hàng được <strong>miễn phí vận chuyển</strong>!
+                            </div>
+                        }
+                        else
+                        {
+                            var missing = 500000 - total;
+                            <div class="sw-shipping-note">
+                                <i class="bi bi-truck"></i>
+                                Mua thêm <strong>@missing.ToString("N0") đ</strong> để freeship.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const forms = document.querySelectorAll(".js-cart-auto-update");
+            forms.forEach((form) => {
+                const qtyInput = form.querySelector(".js-cart-qty");
+                if (!qtyInput) return;
+                let timerId = null;
+                const submitNow = () => {
+                    const v = parseInt(qtyInput.value || "0", 10);
+                    if (!Number.isFinite(v) || v < 1) qtyInput.value = "1";
+                    if (typeof form.requestSubmit === "function") form.requestSubmit();
+                    else form.submit();
+                };
+                qtyInput.addEventListener("input", () => {
+                    if (timerId) window.clearTimeout(timerId);
+                    timerId = window.setTimeout(submitNow, 400);
+                });
+                qtyInput.addEventListener("change", submitNow);
+                qtyInput.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (timerId) window.clearTimeout(timerId);
+                        submitNow();
+                    }
+                });
+            });
+        })();
+    </script>
+}

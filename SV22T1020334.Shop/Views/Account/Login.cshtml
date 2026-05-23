@@ -1,0 +1,95 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+
+<div class="sw-auth-wrap">
+    <div style="width:100%;max-width:900px;">
+        <a asp-controller="Home" asp-action="Index" class="sw-auth-back">
+            <i class="bi bi-arrow-left"></i> Quay lại trang chủ
+        </a>
+        <div class="sw-auth-card">
+            <!-- Left Panel -->
+            <div class="sw-auth-left">
+                <a asp-controller="Home" asp-action="Index" class="sw-auth-left__logo">
+                    <div class="sw-auth-left__logo-icon">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <span class="sw-auth-left__logo-text">Swift<span>Mart</span></span>
+                </a>
+
+                <div class="sw-auth-left__body">
+                    <h2 class="sw-auth-left__title">Chào mừng<br /><span>trở lại!</span></h2>
+                    <p class="sw-auth-left__desc">Đăng nhập để theo dõi đơn hàng, quản lý giỏ và cập nhật hồ sơ giao hàng của bạn.</p>
+                    <ul class="sw-auth-features">
+                        <li><i class="bi bi-check"></i> Theo dõi trạng thái đơn mọi lúc</li>
+                        <li><i class="bi bi-check"></i> Thanh toán nhanh với thông tin đã lưu</li>
+                        <li><i class="bi bi-check"></i> Bảo mật tài khoản bằng mật khẩu</li>
+                        <li><i class="bi bi-check"></i> Nhận ưu đãi dành riêng cho thành viên</li>
+                    </ul>
+                </div>
+
+                <div class="sw-auth-left__footer">
+                    &copy; @DateTime.Now.Year SwiftMart. All rights reserved.
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="sw-auth-right">
+                <div class="sw-auth-right__head">
+                    <div class="sw-auth-right__eyebrow">
+                        <i class="bi bi-lightning-charge-fill me-1"></i>SwiftMart
+                    </div>
+                    <h1 class="sw-auth-right__title">Đăng nhập</h1>
+                    <p class="sw-auth-right__sub">Dùng email đã đăng ký để vào tài khoản.</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3"></div>
+
+                    <div class="sw-field">
+                        <label asp-for="Email">Email</label>
+                        <div class="sw-input-wrap">
+                            <i class="bi bi-envelope"></i>
+                            <input asp-for="Email" autocomplete="username" placeholder="you@email.com" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="sw-field">
+                        <label asp-for="Password">Mật khẩu</label>
+                        <div class="sw-input-wrap">
+                            <i class="bi bi-lock"></i>
+                            <input asp-for="Password" autocomplete="current-password" placeholder="••••••••" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="sw-remember">
+                        <input asp-for="RememberMe" id="RememberMe" />
+                        <label for="RememberMe">Ghi nhớ đăng nhập</label>
+                    </div>
+
+                    <button type="submit" class="sw-btn-login">
+                        <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                    </button>
+
+                    <div class="sw-trust-row">
+                        <span><i class="bi bi-shield-check me-1"></i>Kết nối an toàn</span>
+                        <span><i class="bi bi-truck me-1"></i>Giao hàng tiện lợi</span>
+                    </div>
+
+                    <div class="sw-register-link">
+                        Chưa có tài khoản? <a asp-action="Register">Đăng ký ngay</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

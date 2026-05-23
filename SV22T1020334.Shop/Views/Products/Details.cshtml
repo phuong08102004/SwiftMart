@@ -1,0 +1,283 @@
+﻿@model Product
+@using SV22T1020334.Models.Catalog
+@{
+    ViewData["Title"] = Model.ProductName;
+    var attrs = ViewBag.Attributes as List<ProductAttribute> ?? new();
+    var photos = ViewBag.Photos as List<ProductPhoto> ?? new();
+    var related = ViewBag.RelatedProducts as List<Product> ?? new();
+}
+
+<div class="container mt-4 mb-5">
+
+    @* ── BACK & BREADCRUMB ── *@
+    <a asp-action="Index" class="page-back">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
+    <nav class="detail-breadcrumb" aria-label="breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <i class="bi bi-chevron-right" style="font-size:.7rem"></i>
+        <a asp-action="Index">Mặt hàng</a>
+        <i class="bi bi-chevron-right" style="font-size:.7rem"></i>
+        <span>@Model.ProductName</span>
+    </nav>
+
+    @* ── MAIN GRID ── *@
+    <div class="detail-grid">
+
+        @* CỘT ẢNH *@
+        <div class="detail-media">
+            <div class="detail-main-img-wrap"
+                 data-bs-toggle="modal" data-bs-target="#imgModal"
+                 title="Nhấn để xem ảnh lớn">
+                <img id="mainImg"
+                     src="~/images/products/@ProductImage.FileName(Model.Photo)"
+                     data-default="@Url.Content($"~/images/products/{ProductImage.FileName(Model.Photo)}")"
+                     alt="@Model.ProductName"
+                     onerror="this.src='/images/products/nophoto.png'" />
+            </div>
+
+            @if (photos.Any(x => !x.IsHidden))
+            {
+                <div class="detail-thumb-row">
+                    @foreach (var ph in photos.Where(x => !x.IsHidden))
+                    {
+                        <button type="button" class="detail-thumb-btn js-thumb"
+                                data-src="@Url.Content($"~/images/products/{ProductImage.FileName(ph.Photo)}")">
+                            <img src="~/images/products/@ProductImage.FileName(ph.Photo)"
+                                 alt=""
+                                 onerror="this.src='/images/products/nophoto.png'" />
+                        </button>
+                    }
+                </div>
+                <button class="btn-reset-img" id="btnReset">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Ảnh gốc
+                </button>
+            }
+        </div>
+
+        @* CỘT THÔNG TIN *@
+        <div class="detail-info">
+            <h1 class="detail-name">@Model.ProductName</h1>
+
+            <div class="detail-badges">
+                <span class="detail-badge detail-badge--green"><i class="bi bi-patch-check-fill"></i>Chính hãng</span>
+                <span class="detail-badge detail-badge--amber"><i class="bi bi-truck"></i>Giao nhanh</span>
+                <span class="detail-badge detail-badge--blue"><i class="bi bi-shield-check"></i>Đổi trả hỗ trợ</span>
+            </div>
+
+            <div class="detail-price-box">
+                <span class="detail-price">@Model.Price.ToString("N0") đ</span>
+                <span class="detail-unit">/ @Model.Unit</span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ProductDescription))
+            {
+                <div class="detail-desc">@Model.ProductDescription</div>
+            }
+
+            @* Buy box *@
+            <div class="detail-buybox">
+                <div class="detail-buybox__title">Đặt mua nhanh</div>
+                <form asp-controller="Cart" asp-action="Add" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.ProductID" />
+                    <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                    <div class="detail-buybox__controls">
+                        <input type="number" name="quantity" value="1" min="1"
+                               class="detail-qty" title="Số lượng" />
+                        <button type="submit" name="buyNow" value="false" class="btn-add-cart">
+                            <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                        </button>
+                        <button type="submit" name="buyNow" value="true" class="btn-buy-now">
+                            <i class="bi bi-bag-check"></i> Mua ngay
+                        </button>
+                    </div>
+                </form>
+                <div class="detail-buybox__note">
+                    <i class="bi bi-info-circle flex-shrink-0 mt-1"></i>
+                    Giá theo niêm yết hiện tại — có thể chỉnh số lượng trong giỏ trước khi đặt mua.
+                </div>
+            </div>
+
+            @* Chính sách *@
+            <div class="detail-service">
+                <div class="detail-service__head">
+                    <i class="bi bi-shield-check"></i> Chính sách & dịch vụ
+                </div>
+                <div class="detail-service__body">
+                    <div class="svc-item">
+                        <div class="svc-item__icon"><i class="bi bi-truck"></i></div>
+                        <div>
+                            <div class="svc-item__title">Vận chuyển nhanh toàn quốc</div>
+                            <p class="svc-item__text">Đơn được xử lý sớm, cập nhật trạng thái theo từng bước trong mục đơn hàng.</p>
+                        </div>
+                    </div>
+                    <div class="svc-item">
+                        <div class="svc-item__icon"><i class="bi bi-arrow-repeat"></i></div>
+                        <div>
+                            <div class="svc-item__title">Hỗ trợ đổi/trả linh hoạt</div>
+                            <p class="svc-item__text">Nếu sản phẩm lỗi hoặc không đúng mô tả, liên hệ shop để được hỗ trợ nhanh.</p>
+                        </div>
+                    </div>
+                    <div class="svc-item">
+                        <div class="svc-item__icon"><i class="bi bi-chat-dots"></i></div>
+                        <div>
+                            <div class="svc-item__title">Tư vấn trước khi mua</div>
+                            <p class="svc-item__text">Để lại đơn với số lượng phù hợp, shop sẽ xác nhận và giao theo thông tin bạn cung cấp.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ── THÔNG SỐ KỸ THUẬT ── *@
+    @if (attrs.Count > 0)
+    {
+        <div class="detail-card">
+            <div class="detail-card__head">
+                <i class="bi bi-list-columns-reverse"></i> Thông số kỹ thuật
+            </div>
+            <table class="spec-table">
+                @foreach (var a in attrs.OrderBy(x => x.DisplayOrder))
+                {
+                    <tr>
+                        <td>@a.AttributeName</td>
+                        <td>@a.AttributeValue</td>
+                    </tr>
+                }
+            </table>
+        </div>
+    }
+
+    @* ── THÔNG TIN THÊM ── *@
+    <div class="detail-card">
+        <div class="detail-card__head">
+            <i class="bi bi-patch-question"></i> Thông tin thêm
+        </div>
+        <div class="detail-card__body">
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h3>Còn hàng hay không?</h3>
+                    <p>Trang chỉ hiển thị các mặt hàng đang bán. Bạn có thể đặt mua ngay hoặc thêm vào giỏ.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Thanh toán và xác nhận đơn</h3>
+                    <p>Sau khi đặt hàng, hệ thống ghi nhận đơn và bạn theo dõi trạng thái tại mục Đơn hàng của tôi.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Thay đổi địa chỉ nhận hàng</h3>
+                    <p>Có thể đổi số điện thoại và địa chỉ trong chi tiết đơn trước khi đơn chuyển sang trạng thái giao hàng.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ── SẢN PHẨM LIÊN QUAN ── *@
+    @if (related.Count > 0)
+    {
+        <div class="detail-card">
+            <div class="detail-card__head">
+                <i class="bi bi-grid-3x3-gap"></i> Sản phẩm liên quan
+                <a asp-action="Index" class="ms-auto fw-semibold"
+                   style="font-size:.82rem;color:var(--sw-primary);text-decoration:none;">
+                    Xem thêm <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+            <div class="detail-card__body">
+                <div class="row g-3">
+                    @foreach (var p in related)
+                    {
+                        <div class="col-6 col-md-4 col-xl-2">
+                            <article class="sw-product-card">
+                                <a asp-action="Details" asp-route-id="@p.ProductID" class="sw-product-img">
+                                    <img src="~/images/products/@ProductImage.FileName(p.Photo)"
+                                         alt="@p.ProductName"
+                                         onerror="this.src='/images/products/nophoto.png'" />
+                                </a>
+                                <div class="sw-product-body">
+                                    <a asp-action="Details" asp-route-id="@p.ProductID" class="sw-product-name">
+                                        @p.ProductName
+                                    </a>
+                                    <div class="sw-product-price">
+                                        @p.Price.ToString("N0") đ
+                                        <span class="sw-product-unit" style="font-size: 0.75rem; color: var(--sw-text-muted); font-weight: normal;">/ @p.Unit</span>
+                                    </div>
+                                    <form asp-controller="Cart" asp-action="Add" method="post" style="margin-top: auto;">
+                                        <input type="hidden" name="productId" value="@p.ProductID" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn-card-cart">
+                                            <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                                        </button>
+                                    </form>
+                                </div>
+                            </article>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@* ── MODAL XEM ẢNH LỚN ── *@
+<div class="modal fade" id="imgModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 bg-transparent shadow-none">
+            <div class="modal-body p-2 text-center position-relative">
+                <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white"
+                        data-bs-dismiss="modal" aria-label="Đóng"></button>
+                <img id="modalImg"
+                     src="~/images/products/@ProductImage.FileName(Model.Photo)"
+                     alt="@Model.ProductName"
+                     class="img-fluid rounded-3"
+                     style="max-height:85vh;object-fit:contain;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var mainImg  = document.getElementById("mainImg");
+            var modalImg = document.getElementById("modalImg");
+            var btnReset = document.getElementById("btnReset");
+            if (!mainImg) return;
+
+            var defaultSrc = mainImg.getAttribute("data-default") || mainImg.src;
+
+            function normalize(u) {
+                try { return new URL(u, location.href).href; } catch { return u; }
+            }
+
+            function setMain(src) {
+                mainImg.src = src;
+                if (modalImg) modalImg.src = src;
+                if (btnReset)
+                    btnReset.style.display = normalize(src) === normalize(defaultSrc) ? "none" : "inline";
+            }
+
+            document.querySelectorAll(".js-thumb").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    document.querySelectorAll(".js-thumb").forEach(b => b.classList.remove("is-active"));
+                    btn.classList.add("is-active");
+                    setMain(btn.getAttribute("data-src"));
+                });
+            });
+
+            if (btnReset) {
+                btnReset.addEventListener("click", function () {
+                    document.querySelectorAll(".js-thumb").forEach(b => b.classList.remove("is-active"));
+                    setMain(defaultSrc);
+                });
+            }
+
+            var modal = document.getElementById("imgModal");
+            if (modal) {
+                modal.addEventListener("show.bs.modal", function () {
+                    if (modalImg) modalImg.src = mainImg.src;
+                });
+            }
+        })();
+    </script>
+}

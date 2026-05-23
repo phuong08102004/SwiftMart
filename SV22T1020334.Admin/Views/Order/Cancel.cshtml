@@ -1,0 +1,24 @@
+﻿@model int
+@{
+    Layout = null;
+}
+<div class="modal-header bg-warning">
+    <h5 class="modal-title">Xác nhận hủy đơn hàng</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<form action="~/Order/CancelConfirm/@Model" method="post">
+    @Html.AntiForgeryToken()
+    <div class="modal-body">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            Bạn có thực sự muốn hủy đơn hàng này hay không?
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Chấp nhận
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+    </div>
+</form>

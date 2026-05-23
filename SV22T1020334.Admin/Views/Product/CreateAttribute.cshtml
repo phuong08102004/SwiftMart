@@ -1,0 +1,47 @@
+﻿@model ProductAttribute
+@{
+    ViewBag.Title = "Bổ sung thuộc tính";
+}
+
+@section PageToolBar {
+    <button type="submit" form="formCreate" class="btn btn-primary">
+        <i class="bi bi-save"></i> Lưu thuộc tính
+    </button>
+    @* Sửa lỗi dính 123 bằng cách dùng Model.ProductID *@
+    <a href="~/Product/Edit/@Model.ProductID#attributes" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+<div class="card card-outline card-primary">
+    <div class="card-body">
+        <form id="formCreate" method="post" action="~/Product/SaveAttribute">
+            @* Quan trọng: Gửi ProductID để Controller biết thuộc về sản phẩm nào *@
+            <input type="hidden" name="ProductID" value="@Model.ProductID" />
+            <input type="hidden" name="AttributeID" value="0" />
+
+            <div class="row mb-3">
+                <label class="col-sm-3 fw-bold">Tên thuộc tính</label>
+                <div class="col-sm-9">
+                    <input type="text" name="AttributeName" class="form-control"
+                           placeholder="Ví dụ: Kích thước" required autofocus />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-3 fw-bold">Giá trị</label>
+                <div class="col-sm-9">
+                    <input type="text" name="AttributeValue" class="form-control"
+                           placeholder="Ví dụ: L, XL, 42" required />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-3 fw-bold">Thứ tự hiển thị</label>
+                <div class="col-sm-4">
+                    <input type="number" name="DisplayOrder" value="1" class="form-control" min="1" />
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
